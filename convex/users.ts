@@ -10,6 +10,7 @@ export const registerWithEmail = mutation({
     phone: v.string(),
     address: v.string(),
     zonecode: v.optional(v.string()),
+    agreeThirdParty: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const email = args.email.trim().toLowerCase();
@@ -59,6 +60,7 @@ export const registerWithEmail = mutation({
       address,
       zonecode,
       role: "user",
+      agreeThirdParty: Boolean(args.agreeThirdParty),
       createdAt: Date.now(),
     });
 
@@ -127,6 +129,7 @@ export const listUsers = query({
       phone: u.phone || "-",
       address: u.address || "-",
       role: u.role ?? "user",
+      agreeThirdParty: u.agreeThirdParty ?? false,
       createdAt: u.createdAt,
     }));
   },

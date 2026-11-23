@@ -1434,6 +1434,7 @@ export default function AdminPage() {
                         <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">연락처</th>
                         <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">가입 이메일(아이디)</th>
                         <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">주소</th>
+                        <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">3자정보 동의</th>
                         <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">회원 권한</th>
                         <th className="p-2.5 sm:p-3.5 font-bold whitespace-nowrap">가입일시</th>
                       </tr>
@@ -1446,6 +1447,17 @@ export default function AdminPage() {
                           <td className="p-2.5 sm:p-3.5 text-[#26373b] font-mono whitespace-nowrap">{u.phone || "-"}</td>
                           <td className="p-2.5 sm:p-3.5 text-[#172c37] whitespace-nowrap">{u.email}</td>
                           <td className="p-2.5 sm:p-3.5 text-[#555] max-w-xs truncate" title={u.address || ""}>{u.address || "-"}</td>
+                          <td className="p-2.5 sm:p-3.5 whitespace-nowrap">
+                            <span
+                              className={`px-2 py-0.5 rounded font-semibold text-[10px] ${
+                                u.agreeThirdParty
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-gray-100 text-gray-500 border border-gray-200"
+                              }`}
+                            >
+                              {u.agreeThirdParty ? "동의" : "미동의"}
+                            </span>
+                          </td>
                           <td className="p-2.5 sm:p-3.5 whitespace-nowrap">
                             <span
                               className={`px-2 py-0.5 rounded font-semibold text-[10px] ${
@@ -1464,7 +1476,7 @@ export default function AdminPage() {
                       ))}
                       {registeredUsers.length === 0 && (
                         <tr>
-                          <td colSpan={7} className="p-12 text-center text-[#747b78] text-xs">
+                          <td colSpan={8} className="p-12 text-center text-[#747b78] text-xs">
                             가입된 회원이 아직 없습니다.
                           </td>
                         </tr>

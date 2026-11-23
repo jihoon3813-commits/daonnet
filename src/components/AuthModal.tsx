@@ -41,11 +41,13 @@ export default function AuthModal() {
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(true);
+  const [agreeThirdParty, setAgreeThirdParty] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPolicyModal, setShowPolicyModal] = useState(false);
+  const [showThirdPartyModal, setShowThirdPartyModal] = useState(false);
 
   const settings = useQuery(api.settings.getSettings);
   const privacyPolicy = settings?.privacyPolicy || "";
@@ -115,6 +117,7 @@ export default function AuthModal() {
     setEmail("");
     setPassword("");
     setPasswordConfirm("");
+    setAgreeThirdParty(false);
     setErrorMessage("");
     setSuccessMessage("");
   };
@@ -192,6 +195,7 @@ export default function AuthModal() {
           phone: phone.trim(),
           address: fullAddress,
           zonecode: zonecode.trim() || undefined,
+          agreeThirdParty,
         });
 
         if (result.success && result.user) {
@@ -482,25 +486,48 @@ export default function AuthModal() {
 
           {/* 약관 동의 */}
           {authMode === "register" && (
-            <div className="pt-1 flex items-center justify-between">
-              <label className="flex items-center gap-2 text-[11px] text-gray-600 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="rounded border-gray-300 text-[#172c37] focus:ring-[#172c37]"
-                />
-                <span>
-                  [필수] 다온넷 이용약관 및 개인정보 처리방침에 동의합니다.
-                </span>
-              </label>
-              <button
-                type="button"
-                onClick={() => setShowPolicyModal(true)}
-                className="text-[10px] text-gray-500 hover:text-[#172c37] underline cursor-pointer shrink-0 ml-1"
-              >
-                약관보기
-              </button>
+            <div className="pt-1 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-[11px] text-gray-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreeTerms}
+                    onChange={(e) => setAgreeTerms(e.target.checked)}
+                    className="rounded border-gray-300 text-[#172c37] focus:ring-[#172c37]"
+                  />
+                  <span>
+                    [필수] 다온넷 이용약관 및 개인정보 처리방침에 동의합니다.
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPolicyModal(true)}
+                  className="text-[10px] text-gray-500 hover:text-[#172c37] underline cursor-pointer shrink-0 ml-1"
+                >
+                  약관보기
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-[11px] text-gray-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreeThirdParty}
+                    onChange={(e) => setAgreeThirdParty(e.target.checked)}
+                    className="rounded border-gray-300 text-[#172c37] focus:ring-[#172c37]"
+                  />
+                  <span>
+                    [선택] 3자정보 제공에 동의합니다.
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowThirdPartyModal(true)}
+                  className="text-[10px] text-gray-500 hover:text-[#172c37] underline cursor-pointer shrink-0 ml-1"
+                >
+                  약관보기
+                </button>
+              </div>
             </div>
           )}
 
@@ -577,6 +604,56 @@ export default function AuthModal() {
               <button
                 type="button"
                 onClick={() => setShowPolicyModal(false)}
+                className="px-4 py-2 bg-[#172c37] hover:bg-[#254252] text-white text-xs font-bold rounded-xl transition cursor-pointer"
+              >
+                확인 및 닫기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 3자정보 제공동의(선택) 서브모달 */}
+      {showThirdPartyModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-[#172c37] text-white">
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-[#d9bc86]" />
+                <h4 className="font-bold text-sm sm:text-base">3자정보 제공동의 (선택)</h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowThirdPartyModal(false)}
+                className="text-gray-300 hover:text-white p-1 rounded-full cursor-pointer transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto flex-1 text-xs text-gray-700 leading-relaxed space-y-3 bg-gray-50/70">
+              <p>
+                회사는 회원의 개인정보를 수집 및 이용목적으로 정한 범위 내에서 사용하며, 동 범위를 초과하여 이용하거나 외부에 공개/제공하지 않습니다. 다만, 아래의 경우에는 예외로 합니다.
+              </p>
+              <ul className="list-disc pl-4 space-y-1 text-gray-600">
+                <li>제3자에게 제공하거나 공유하는 것에 대하여 회원이 사전에 동의한 경우</li>
+                <li>법령의 규정에 의거하거나, 수사목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우</li>
+              </ul>
+              <p>
+                회사는 회원이 사전에 동의한 경우에 한하여 아래와 같이 개인정보를 제3자에게 제공합니다.
+              </p>
+              <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-1.5 text-[11px]">
+                <p><strong className="text-[#172c37]">제공받는 자 :</strong> 주식회사 이든넷, 주식회사 아크로모바일, 주식회사 상상마케팅</p>
+                <p><strong className="text-[#172c37]">이용 목적 :</strong> 보험 상품 안내 및 상담(영리목적의 전화)</p>
+                <p><strong className="text-[#172c37]">제공 항목 :</strong> 이름, 휴대폰번호, 생년월일, 성별</p>
+                <p><strong className="text-[#172c37]">보유,이용 기간 :</strong> 제공일로부터 3년 또는 동의 철회 시까지</p>
+              </div>
+              <p className="text-[11px] text-gray-500">
+                ※ 본 동의는 선택 동의로서 회원은 제3자 제공에 대한 동의를 거부할 권리가 있으며, 동의하지 않더라도 회원가입 및 서비스 이용에 제한이 없습니다.
+              </p>
+            </div>
+            <div className="p-3.5 bg-white border-t border-gray-100 text-right">
+              <button
+                type="button"
+                onClick={() => setShowThirdPartyModal(false)}
                 className="px-4 py-2 bg-[#172c37] hover:bg-[#254252] text-white text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 확인 및 닫기

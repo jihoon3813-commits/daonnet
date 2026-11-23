@@ -18,6 +18,7 @@ export default defineSchema({
     address: v.optional(v.string()), // 주소
     zonecode: v.optional(v.string()), // 우편번호
     role: v.optional(v.string()), // "user" | "admin"
+    agreeThirdParty: v.optional(v.boolean()), // 제3자 정보 제공 동의(선택)
     createdAt: v.number(),
   })
     .index("by_email", ["email"])
