@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import TopPromoBannerV2 from "@/components/v2/TopPromoBannerV2";
 import TopBarV2 from "@/components/v2/TopBarV2";
 import HeaderV2 from "@/components/v2/HeaderV2";
 import HeroSectionV2 from "@/components/v2/HeroSectionV2";
@@ -12,6 +13,7 @@ import SpecialHealthGiftSectionV2 from "@/components/v2/SpecialHealthGiftSection
 import FAQAndContactSectionV2 from "@/components/v2/FAQAndContactSectionV2";
 import FooterV2 from "@/components/v2/FooterV2";
 import FloatingBarV2 from "@/components/v2/FloatingBarV2";
+import PopupOverlayV2 from "@/components/v2/PopupOverlayV2";
 
 import CertificateModal from "@/components/CertificateModal";
 import ContractModal from "@/components/ContractModal";
@@ -35,6 +37,9 @@ export default function Home() {
       className="min-h-screen bg-[#f7f5ef] text-[#26373b] text-[14px] leading-[1.7]"
       style={{ fontFamily: "'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
+      {/* 0. 최상단 프로모션/공지 얇은 가로 배너 */}
+      <TopPromoBannerV2 />
+
       {/* 1. 최상단 상태바 */}
       <TopBarV2 />
 
@@ -73,6 +78,7 @@ export default function Home() {
       <FloatingBarV2 />
 
       {/* 모달 레이어 (기존 모달 100% 공유 연동) */}
+      <PopupOverlayV2 />
       <CertificateModal />
       <ContractModal />
       <LookupModal />

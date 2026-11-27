@@ -1,14 +1,49 @@
 "use client";
 
 import React, { useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 import { useDaon } from "@/context/DaonContext";
 
 interface HeroSectionV2Props {
   onSearch: (region: string, type: string, keyword: string) => void;
 }
 
+const FALLBACK_HERO = {
+  resolvedBgImageUrl: "/assets/forest.jpg",
+  overlayOpacity: 85,
+  eyebrowText: "A PLACE FOR EVERLASTING MEMORIES · 전국 56개 추모공원 특별지원",
+  headlineLine1: "소중한 기억이\n평온히 머무는 곳,",
+  headlineHighlight: "전국 어디든 다온넷과 함께.",
+  description:
+    "직영 안성 유토피아 추모관부터 전국 56개 주요 추모공원 봉안당(1단 기준) 특별지원은 물론, 10년 공증 497만 원 환급보증서와 249만 쇼핑포인트, 해피클래스 2박 3일 숙박권까지 하나로 담았습니다.",
+  cta1Text: "추모공원 찾기",
+  cta1Action: "link",
+  cta1Link: "#memorial-parks",
+  cta1OpenNewTab: false,
+  cta2Text: "맞춤 상담·가입",
+  cta2Action: "contract",
+  cta2Link: "#premium-249",
+  cta2OpenNewTab: false,
+  cta3Text: "497만 모바일 보증서 보기 ↗",
+  cta3Action: "cert",
+  cta3Link: "#refund-guarantee",
+  cta3OpenNewTab: false,
+  highlights: [
+    { label: "01 · 추모공원 지원", value: "봉안당 1단 기준", subtext: "전국 10~70% 할인" },
+    { label: "02 · 10년 공증 환급", value: "4,970,000원", subtext: "2년 후 양도 가능" },
+    { label: "03 · 후불장례 보증", value: "1,980,000원", subtext: "24시 의전 (1544-8826)" },
+    { label: "04 · 포인트+지원금", value: "249만P + 50만원", subtext: "삼칠그라·2박3일 숙박" },
+  ],
+  verticalCaption: "마음을 담은 준비, 오래도록 이어지는 안심",
+  tagline: "MEMORIAL PARK · 4,970,000 GUARANTEE · LIFE CARE · MEMBERSHIP",
+};
+
 export default function HeroSectionV2({ onSearch }: HeroSectionV2Props) {
-  const { openContract, openCert } = useDaon();
+  const { openContract, openCert, openLookup } = useDaon();
+  const heroQuery = useQuery(api.marketing.getHeroSettings);
+  const hero = heroQuery ?? FALLBACK_HERO;
+
   const [selectedRegion, setSelectedRegion] = useState("ALL");
   const [selectedType, setSelectedType] = useState("ALL");
   const [keyword, setKeyword] = useState("");
@@ -22,6 +57,50 @@ export default function HeroSectionV2({ onSearch }: HeroSectionV2Props) {
     }
   };
 
+  const handleCtaClick = (
+    e: React.MouseEvent,
+    action: string,
+    link: string,
+    openNewTab?: boolean
+  ) => {
+    if (action === "contract") {
+      e.preventDefault();
+      openContract();
+      return;
+    }
+    if (action === "cert") {
+      e.preventDefault();
+      openCert();
+      return;
+    }
+    if (action === "lookup") {
+      e.preventDefault();
+      openLookup();
+      return;
+    }
+    if (link.startsWith("#")) {
+      e.preventDefault();
+      const target = document.getElementById(link.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+      return;
+    }
+    if (openNewTab) {
+      e.preventDefault();
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const opacityRatio = Math.min(100, Math.max(0, hero.overlayOpacity ?? 85)) / 100;
+  const startAlpha = (0.35 + opacityRatio * 0.6).toFixed(2);
+  const endAlpha = (0.15 + opacityRatio * 0.5).toFixed(2);
+  const bgUrl = hero.resolvedBgImageUrl || "/assets/forest.jpg";
+
+  const headlineLines = (hero.headlineLine1 || "").split("\n");
+  const highlights =
+    hero.highlights && hero.highlights.length > 0 ? hero.highlights : FALLBACK_HERO.highlights;
+
   return (
     <>
       {/* 1. 에디토리얼 히어로 배너 */}
@@ -29,138 +108,141 @@ export default function HeroSectionV2({ onSearch }: HeroSectionV2Props) {
         id="home"
         className="relative text-white px-4 sm:px-[7%] lg:px-[8%] pt-6 sm:pt-14 lg:pt-20 pb-5 sm:pb-10 flex flex-col justify-between overflow-hidden"
         style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(10, 29, 27, 0.92), rgba(14, 32, 27, 0.6) 75%), url('/assets/forest.jpg')",
+          backgroundImage: `linear-gradient(90deg, rgba(10, 29, 27, ${startAlpha}), rgba(14, 32, 27, ${endAlpha}) 75%), url('${bgUrl}')`,
           backgroundPosition: "center 55%",
           backgroundSize: "cover",
         }}
       >
         <div className="max-w-[1200px] w-full mx-auto relative z-10">
           <div className="max-w-[760px]">
-            <div className="text-[9px] sm:text-[10px] tracking-[1.5px] sm:tracking-[2.7px] text-[#e1c897] font-semibold mb-2 sm:mb-[17px] uppercase break-keep">
-              A PLACE FOR EVERLASTING MEMORIES · 전국 56개 추모공원 특별지원
-            </div>
+            {hero.eyebrowText && (
+              <div className="text-[9px] sm:text-[10px] tracking-[1.5px] sm:tracking-[2.7px] text-[#e1c897] font-semibold mb-2 sm:mb-[17px] uppercase break-keep">
+                {hero.eyebrowText}
+              </div>
+            )}
 
             <h1
               className="text-[22px] sm:text-[40px] lg:text-[50px] leading-[1.3] sm:leading-[1.4] tracking-[-0.8px] sm:tracking-[-1.8px] font-normal text-white m-0 mb-3 sm:mb-[22px]"
               style={{ fontFamily: "'Noto Serif KR', Georgia, serif" }}
             >
-              소중한 기억이
-              <br />
-              평온히 머무는 곳,
-              <br />
-              <span className="text-[#e1c897]">전국 어디든 다온넷과 함께.</span>
+              {headlineLines.map((line, idx) => (
+                <React.Fragment key={idx}>
+                  {line}
+                  <br />
+                </React.Fragment>
+              ))}
+              {hero.headlineHighlight && (
+                <span className="text-[#e1c897]">{hero.headlineHighlight}</span>
+              )}
             </h1>
 
-            <p className="text-[#dde1d9] text-[11.5px] sm:text-[14.5px] leading-[1.7] sm:leading-[1.85] max-w-[630px] m-0 break-keep">
-              직영 <strong className="text-white font-semibold">안성 유토피아 추모관</strong>부터 전국 56개 주요 추모공원 봉안당(1단 기준) 특별지원은 물론,{" "}
-              <strong className="text-[#e1c897] font-semibold">10년 공증 497만 원 환급보증서</strong>와{" "}
-              <strong className="text-white font-semibold">249만 쇼핑포인트</strong>,{" "}
-              <strong className="text-white font-semibold">해피클래스 2박 3일 숙박권</strong>까지 하나로 담았습니다.
-            </p>
+            {hero.description && (
+              <p className="text-[#dde1d9] text-[11.5px] sm:text-[14.5px] leading-[1.7] sm:leading-[1.85] max-w-[630px] m-0 break-keep whitespace-pre-line">
+                {hero.description}
+              </p>
+            )}
 
             {/* 액션 버튼 */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-[14px] mt-4 sm:mt-7">
-              <a
-                href="#memorial-parks"
-                className="bg-[#d9bc86] text-[#172c37] hover:bg-[#e5cba0] px-3 sm:px-[24px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[13px] font-bold inline-flex items-center justify-between gap-1.5 sm:gap-[24px] transition text-center"
-              >
-                <span>추모공원 찾기</span>
-                <span>↗</span>
-              </a>
+              {hero.cta1Text && (
+                <a
+                  href={hero.cta1Link || "#memorial-parks"}
+                  target={hero.cta1Action === "link" && hero.cta1OpenNewTab ? "_blank" : undefined}
+                  rel={
+                    hero.cta1Action === "link" && hero.cta1OpenNewTab
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  onClick={(e) =>
+                    handleCtaClick(e, hero.cta1Action, hero.cta1Link, hero.cta1OpenNewTab)
+                  }
+                  className="bg-[#d9bc86] text-[#172c37] hover:bg-[#e5cba0] px-3 sm:px-[24px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[13px] font-bold inline-flex items-center justify-between gap-1.5 sm:gap-[24px] transition text-center cursor-pointer"
+                >
+                  <span>{hero.cta1Text}</span>
+                  <span>↗</span>
+                </a>
+              )}
 
-              <button
-                onClick={() => openContract()}
-                className="text-white border border-[#a2aaa2] hover:border-[#d9bc86] hover:text-[#d9bc86] px-3 sm:px-[24px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[13px] font-bold inline-flex items-center justify-between gap-1.5 sm:gap-[24px] transition cursor-pointer text-center"
-              >
-                <span>맞춤 상담·가입</span>
-                <span>→</span>
-              </button>
+              {hero.cta2Text && (
+                <a
+                  href={hero.cta2Link || "#premium-249"}
+                  target={hero.cta2Action === "link" && hero.cta2OpenNewTab ? "_blank" : undefined}
+                  rel={
+                    hero.cta2Action === "link" && hero.cta2OpenNewTab
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  onClick={(e) =>
+                    handleCtaClick(e, hero.cta2Action, hero.cta2Link, hero.cta2OpenNewTab)
+                  }
+                  className="text-white border border-[#a2aaa2] hover:border-[#d9bc86] hover:text-[#d9bc86] px-3 sm:px-[24px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[13px] font-bold inline-flex items-center justify-between gap-1.5 sm:gap-[24px] transition cursor-pointer text-center"
+                >
+                  <span>{hero.cta2Text}</span>
+                  <span>→</span>
+                </a>
+              )}
 
-              <button
-                onClick={openCert}
-                className="col-span-2 sm:col-span-1 justify-center text-[#e1c897] border border-[#e1c897]/50 hover:border-[#e1c897] px-3 sm:px-[20px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[12px] font-medium inline-flex items-center gap-2 transition cursor-pointer"
-              >
-                <span>497만 모바일 보증서 보기 ↗</span>
-              </button>
+              {hero.cta3Text && (
+                <a
+                  href={hero.cta3Link || "#refund-guarantee"}
+                  target={hero.cta3Action === "link" && hero.cta3OpenNewTab ? "_blank" : undefined}
+                  rel={
+                    hero.cta3Action === "link" && hero.cta3OpenNewTab
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  onClick={(e) =>
+                    handleCtaClick(e, hero.cta3Action, hero.cta3Link, hero.cta3OpenNewTab)
+                  }
+                  className="col-span-2 sm:col-span-1 justify-center text-[#e1c897] border border-[#e1c897]/50 hover:border-[#e1c897] px-3 sm:px-[20px] py-2.5 sm:py-[14px] text-[11.5px] sm:text-[12px] font-medium inline-flex items-center gap-2 transition cursor-pointer"
+                >
+                  <span>{hero.cta3Text}</span>
+                </a>
+              )}
             </div>
 
             {/* 핵심 4대 보장 요약 라인 (에디토리얼 스타일) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-5 mt-4 sm:mt-8 pt-3 sm:pt-5 border-t border-white/20 max-w-[740px]">
-              <div className="p-2 sm:p-0 rounded-lg bg-black/20 sm:bg-transparent">
-                <div className="text-[9px] sm:text-[10px] tracking-[0.5px] sm:tracking-[1.5px] text-[#e1c897] uppercase">
-                  01 · 추모공원 지원
+              {highlights.map((item, idx) => (
+                <div key={idx} className="p-2 sm:p-0 rounded-lg bg-black/20 sm:bg-transparent">
+                  <div className="text-[9px] sm:text-[10px] tracking-[0.5px] sm:tracking-[1.5px] text-[#e1c897] uppercase">
+                    {item.label}
+                  </div>
+                  <div
+                    className={`text-[13.5px] sm:text-[18px] mt-0.5 sm:mt-1 break-keep ${
+                      idx === 1 ? "text-[#d9bc86] font-medium" : "text-white font-normal"
+                    }`}
+                    style={{
+                      fontFamily:
+                        idx === 0 ? "'Noto Serif KR', Georgia, serif" : "Georgia, 'Noto Serif KR', serif",
+                    }}
+                  >
+                    {item.value}
+                  </div>
+                  <div className="text-[9.5px] sm:text-[11px] text-[#c6cfc7] mt-0.5 break-keep">
+                    {item.subtext}
+                  </div>
                 </div>
-                <div
-                  className="text-[13.5px] sm:text-[18px] text-white mt-0.5 sm:mt-1 font-normal break-keep"
-                  style={{ fontFamily: "'Noto Serif KR', Georgia, serif" }}
-                >
-                  봉안당 1단 기준
-                </div>
-                <div className="text-[9.5px] sm:text-[11px] text-[#c6cfc7] mt-0.5 break-keep">
-                  전국 10~70% 할인
-                </div>
-              </div>
-
-              <div className="p-2 sm:p-0 rounded-lg bg-black/20 sm:bg-transparent">
-                <div className="text-[9px] sm:text-[10px] tracking-[0.5px] sm:tracking-[1.5px] text-[#e1c897] uppercase">
-                  02 · 10년 공증 환급
-                </div>
-                <div
-                  className="text-[14px] sm:text-[19px] text-[#d9bc86] mt-0.5 sm:mt-1 font-medium"
-                  style={{ fontFamily: "Georgia, serif" }}
-                >
-                  4,970,000<span className="text-[11px] sm:text-[13px] ml-0.5 font-sans">원</span>
-                </div>
-                <div className="text-[9.5px] sm:text-[11px] text-[#c6cfc7] mt-0.5 break-keep">
-                  2년 후 양도 가능
-                </div>
-              </div>
-
-              <div className="p-2 sm:p-0 rounded-lg bg-black/20 sm:bg-transparent">
-                <div className="text-[9px] sm:text-[10px] tracking-[0.5px] sm:tracking-[1.5px] text-[#e1c897] uppercase">
-                  03 · 후불장례 보증
-                </div>
-                <div
-                  className="text-[14px] sm:text-[19px] text-white mt-0.5 sm:mt-1 font-normal"
-                  style={{ fontFamily: "Georgia, serif" }}
-                >
-                  1,980,000<span className="text-[11px] sm:text-[13px] ml-0.5 font-sans">원</span>
-                </div>
-                <div className="text-[9.5px] sm:text-[11px] text-[#c6cfc7] mt-0.5 break-keep">
-                  24시 의전 (1544-8826)
-                </div>
-              </div>
-
-              <div className="p-2 sm:p-0 rounded-lg bg-black/20 sm:bg-transparent">
-                <div className="text-[9px] sm:text-[10px] tracking-[0.5px] sm:tracking-[1.5px] text-[#e1c897] uppercase">
-                  04 · 포인트+지원금
-                </div>
-                <div
-                  className="text-[13.5px] sm:text-[18px] text-white mt-0.5 sm:mt-1 font-normal break-keep"
-                  style={{ fontFamily: "Georgia, serif" }}
-                >
-                  249만P + 50만원
-                </div>
-                <div className="text-[9.5px] sm:text-[11px] text-[#c6cfc7] mt-0.5 break-keep">
-                  삼칠그라·2박3일 숙박
-                </div>
-              </div>
+              ))}
             </div>
 
-            <div className="hidden sm:block text-[9px] tracking-[2px] text-[#c6cfc7] mt-6">
-              MEMORIAL PARK · 4,970,000 GUARANTEE · LIFE CARE · MEMBERSHIP
-            </div>
+            {hero.tagline && (
+              <div className="hidden sm:block text-[9px] tracking-[2px] text-[#c6cfc7] mt-6">
+                {hero.tagline}
+              </div>
+            )}
           </div>
         </div>
 
         {/* 우측 세로 캡션 */}
-        <div
-          className="hidden md:block absolute right-[40px] top-[180px] text-[11px] tracking-[4px] text-[#ddd] select-none"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          마음을 담은 준비, 오래도록 이어지는 안심
-        </div>
+        {hero.verticalCaption && (
+          <div
+            className="hidden md:block absolute right-[40px] top-[180px] text-[11px] tracking-[4px] text-[#ddd] select-none"
+            style={{ writingMode: "vertical-rl" }}
+          >
+            {hero.verticalCaption}
+          </div>
+        )}
 
         {/* 하단 캡션 바 */}
         <div className="max-w-[1200px] w-full mx-auto mt-4 sm:mt-8 flex justify-between text-[9px] tracking-[1.5px] sm:tracking-[2px] text-[#cbd3cc] relative z-10">

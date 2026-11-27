@@ -95,4 +95,78 @@ export default defineSchema({
     termsOfService: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
   }),
+
+  // 최상단 얇은 가로 배너 설정
+  topBannerSettings: defineTable({
+    isActive: v.boolean(),
+    badgeText: v.optional(v.string()),
+    text: v.string(),
+    bgColor: v.string(),
+    textColor: v.string(),
+    accentColor: v.string(),
+    linkText: v.optional(v.string()),
+    linkUrl: v.optional(v.string()),
+    openInNewTab: v.optional(v.boolean()),
+    closable: v.optional(v.boolean()),
+    startAt: v.optional(v.number()),
+    endAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  }),
+
+  // 히어로 섹션 설정
+  heroSettings: defineTable({
+    bgImageStorageId: v.optional(v.id("_storage")),
+    bgImageUrl: v.optional(v.string()),
+    overlayOpacity: v.optional(v.number()),
+    eyebrowText: v.string(),
+    headlineLine1: v.string(),
+    headlineHighlight: v.string(),
+    description: v.string(),
+    cta1Text: v.string(),
+    cta1Action: v.string(),
+    cta1Link: v.string(),
+    cta1OpenNewTab: v.optional(v.boolean()),
+    cta2Text: v.string(),
+    cta2Action: v.string(),
+    cta2Link: v.string(),
+    cta2OpenNewTab: v.optional(v.boolean()),
+    cta3Text: v.string(),
+    cta3Action: v.string(),
+    cta3Link: v.string(),
+    cta3OpenNewTab: v.optional(v.boolean()),
+    highlights: v.array(
+      v.object({
+        label: v.string(),
+        value: v.string(),
+        subtext: v.string(),
+      })
+    ),
+    verticalCaption: v.string(),
+    tagline: v.string(),
+    updatedAt: v.number(),
+  }),
+
+  // 메인 3:4 팝업 관리
+  popups: defineTable({
+    title: v.string(),
+    subtitle: v.optional(v.string()),
+    bodyText: v.optional(v.string()),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    bgColor: v.optional(v.string()),
+    transparentBg: v.optional(v.boolean()),
+    linkText: v.optional(v.string()),
+    linkUrl: v.optional(v.string()),
+    openInNewTab: v.optional(v.boolean()),
+    dismissMode: v.union(v.literal("1day"), v.literal("7days"), v.literal("both")),
+    alwaysShow: v.optional(v.boolean()),
+    startAt: v.optional(v.number()),
+    endAt: v.optional(v.number()),
+    isActive: v.boolean(),
+    order: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_isActive", ["isActive"])
+    .index("by_createdAt", ["createdAt"]),
 });

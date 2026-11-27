@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as consultations from "../consultations.js";
+import type * as marketing from "../marketing.js";
 import type * as parks from "../parks.js";
 import type * as settings from "../settings.js";
 import type * as users from "../users.js";
@@ -23,6 +24,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   consultations: typeof consultations;
+  marketing: typeof marketing;
   parks: typeof parks;
   settings: typeof settings;
   users: typeof users;

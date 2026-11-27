@@ -37,8 +37,9 @@ import {
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { MEMORIAL_PARKS } from "@/data/memorialParks";
+import MarketingManagementTab from "@/components/admin/MarketingManagementTab";
 
-type AdminTab = "consultations" | "parks" | "users" | "settings" | "password";
+type AdminTab = "consultations" | "parks" | "users" | "marketing" | "settings" | "password";
 
 export default function AdminPage() {
   // 관리자 인증 상태 (세션)
@@ -571,6 +572,14 @@ export default function AdminPage() {
       badgeColor: "bg-[#254556] text-[#b8d4e3] border border-[#3b6378]",
     },
     {
+      id: "marketing" as AdminTab,
+      label: "팝업·배너·히어로 관리",
+      subLabel: "상단 배너, 히어로 영역, 3:4 팝업",
+      icon: Sparkles,
+      badge: "NEW",
+      badgeColor: "bg-[#947b50]/20 text-[#d9bc86] border border-[#947b50]/40",
+    },
+    {
       id: "settings" as AdminTab,
       label: "푸터 & 약관 설정",
       subLabel: "사업자정보, 고객센터, 개인정보방침",
@@ -873,6 +882,7 @@ export default function AdminPage() {
                 {activeTab === "consultations" && "상담신청 이력 관리"}
                 {activeTab === "parks" && "전국 추모공원 관리"}
                 {activeTab === "users" && "가입 회원 목록"}
+                {activeTab === "marketing" && "팝업 · 배너 · 히어로 관리"}
                 {activeTab === "settings" && "푸터 & 약관 설정"}
                 {activeTab === "password" && "비밀번호 변경"}
               </h1>
@@ -880,6 +890,7 @@ export default function AdminPage() {
                 {activeTab === "consultations" && "고객 상담 신청 내역을 실시간으로 확인하고 진행 상태를 업데이트합니다."}
                 {activeTab === "parks" && "전국 55개 특별지원 추모공원 DB를 등록, 수정, 삭제 및 홈페이지 링크를 관리합니다."}
                 {activeTab === "users" && "다온넷에 가입한 일반 회원 및 권한 정보를 조회합니다."}
+                {activeTab === "marketing" && "최상단 얇은 가로 배너, 히어로 섹션(배경/문구/바로가기), 가운데 3:4 팝업을 관리합니다."}
                 {activeTab === "settings" && "웹사이트 하단 푸터 표기 및 상담신청 시의 개인정보 수집/이용 동의 문구를 설정합니다."}
                 {activeTab === "password" && "관리자 콘솔 접근 비밀번호를 안전하게 갱신합니다."}
               </p>
@@ -1487,6 +1498,11 @@ export default function AdminPage() {
               </div>
             </div>
           )}
+
+          {/* =========================================
+              TAB: 팝업 · 배너 · 히어로 관리
+          ========================================= */}
+          {activeTab === "marketing" && <MarketingManagementTab />}
 
           {/* =========================================
               TAB 4: 푸터 & 개인정보 약관 설정
